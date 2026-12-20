@@ -13,7 +13,52 @@ interface SystemStatus {
     currencyImbalances: number;
     unbalancedTransactions: number;
   };
+  apps?: AppProbe[];
   stuckTransactions: Txn[];
+}
+
+interface AppProbe {
+  key: string;
+  name: string;
+  audience: string;
+  url: string;
+  status: 'up' | 'protected' | 'down' | 'skipped';
+  httpStatus: number | null;
+  latencyMs: number;
+}
+
+const APP_BADGE: Record<AppProbe['status'], { cls: string; label: string }> = {
+  up: { cls: 'good', label: 'Up' },
+  protected: { cls: 'info', label: 'Up · sign-in protected' },
+  down: { cls: 'bad', label: 'Not responding' },
+  skipped: { cls: '', label: 'Not checked' },
+};
+
+function AppsCard({ apps }: { apps: AppProbe[] }) {
+  const down = apps.filter((a) => a.status === 'down').length;
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h2>SurePesa apps</h2>
+        <span className={`badge ${down ? 'bad' : 'good'}`}>{down ? `${down} not responding` : 'All reachable'}</span>
+      </div>
+      <div className="table-wrap">
+        <table>
+          <thead><tr><th>App</th><th>Used by</th><th>Status</th><th>Response</th></tr></thead>
+          <tbody>
+            {apps.map((a) => (
+              <tr key={a.key}>
+                <td><a href={a.url.replace(/\/health$/, '/')} target="_blank" rel="noreferrer"><strong>{a.name}</strong> ↗</a></td>
+                <td className="muted">{a.audience}</td>
+                <td><span className={`badge ${APP_BADGE[a.status].cls}`}>{APP_BADGE[a.status].label}</span></td>
+                <td className="muted">{a.status === 'skipped' ? '—' : `${a.httpStatus ?? 'no answer'} · ${a.latencyMs} ms`}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
 }
 
 const SERVICE_NAMES: Record<string, string> = {
@@ -63,6 +108,8 @@ export function SystemPage() {
               <Stat label="Ledger entries checked" value={data.reconciliation.ledgerEntries.toLocaleString()} sub={`${data.reconciliation.wallets} wallets · ${when(data.reconciliation.checkedAt)}`} />
             </div>
           </div>
+
+          {data.apps && <AppsCard apps={data.apps} />}
 
           <div className="card">
             <div className="card-head"><h2>Payments stuck in processing</h2><span className="muted">Older than 15 minutes</span></div>

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../core/config.dart';
 import '../core/theme.dart';
 import '../state/app_state.dart';
 import '../widgets/common.dart';
@@ -171,10 +172,13 @@ class _AuthScreenState extends State<AuthScreen> {
                             : Text(_signUp ? 'Create account' : 'Sign in'),
                       ),
                       const SizedBox(height: 8),
-                      TextButton(
-                        onPressed: _busy ? null : () => setState(() => _signUp = !_signUp),
-                        child: Text(_signUp ? 'Already have an account? Sign in' : 'New to SurePesa? Create an account'),
-                      ),
+                      if (AppConfig.consumerSignupsOpen)
+                        TextButton(
+                          onPressed: _busy ? null : () => setState(() => _signUp = !_signUp),
+                          child: Text(_signUp ? 'Already have an account? Sign in' : 'New to SurePesa? Create an account'),
+                        )
+                      else
+                        const _SignupsPausedNote(),
                       const SizedBox(height: 16),
                       const SecurityNote(),
                     ],
@@ -184,6 +188,29 @@ class _AuthScreenState extends State<AuthScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Shown in place of "Create an account" while personal sign-ups are paused.
+class _SignupsPausedNote extends StatelessWidget {
+  const _SignupsPausedNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: SpColors.ink2.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: const Text(
+        'New personal accounts are paused for now. Running a business? '
+        'Create a business account at surepesa-merchant.vercel.app.',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: SpColors.ink2, height: 1.4),
       ),
     );
   }

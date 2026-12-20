@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { probeApps } from '../app-directory';
 import { env } from '../../config/env';
 import { prisma } from '../../lib/prisma';
 import { checkStorage } from '../../lib/storage';
@@ -91,10 +92,11 @@ overviewRouter.get('/system', requirePermission('system:view'), async (_req, res
     }
   };
 
-  const [database, auth, storage] = await Promise.all([
+  const [database, auth, storage, apps] = await Promise.all([
     timed(() => prisma.$queryRaw`SELECT 1`),
     timed(async () => (await fetch(env.NEON_AUTH_JWKS_URL, { signal: AbortSignal.timeout(10_000) })).ok),
     timed(checkStorage),
+    probeApps(),
   ]);
   const report = await reconcileLedger(prisma);
   const [ledgerEntries, wallets, stuck] = await Promise.all([
@@ -119,6 +121,7 @@ overviewRouter.get('/system', requirePermission('system:view'), async (_req, res
       currencyImbalances: report.currencyImbalances.length,
       unbalancedTransactions: report.unbalancedTransactions.length,
     },
+    apps,
     stuckTransactions: await Promise.all(stuck.map(presentTransaction)),
   });
 });
