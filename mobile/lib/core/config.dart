@@ -29,6 +29,10 @@ class AppConfig {
   static const escrowEnabled = bool.fromEnvironment('FEATURE_ESCROW');
   static const borderlessEnabled = bool.fromEnvironment('FEATURE_BORDERLESS');
 
+  /// Personal (consumer) wallet sign-ups. Paused while SurePesa runs as a payment gateway:
+  /// existing accounts can still sign in. Build with --dart-define=CONSUMER_SIGNUPS=true to reopen.
+  static const consumerSignupsOpen = bool.fromEnvironment('CONSUMER_SIGNUPS');
+
 
   /// Public Firebase Web configuration. These identifiers are not service-account credentials.
   static const firebaseWebApiKey = 'AIzaSyDALojVC5bFGU4q9ey5ArTLjJvd9LpvzN0';
