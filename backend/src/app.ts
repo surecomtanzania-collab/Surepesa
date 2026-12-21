@@ -31,6 +31,8 @@ import { ussdRouter } from './modules/ussd/ussd.routes';
 import { posRouter } from './modules/pos/pos.routes';
 import { dinerPublicRouter, dinerStaffRouter } from './modules/diner/diner.routes';
 import { dinerPageRouter } from './modules/diner/diner.page';
+import { routingRouter } from './modules/routing/routing.routes';
+import { routingPageRouter } from './modules/routing/routing.page';
 
 export function createApp() {
   const app = express();
@@ -76,6 +78,10 @@ export function createApp() {
   app.use('/v1/diner', dinerPublicRouter); // public: table menu, guest orders and bills
   app.use('/diner', dinerPageRouter); // the table-QR and order pages guests open
   app.use('/v1/ussd', ussdRouter);
+  if (env.FEATURE_ROUTING_SIMULATION === 'true') {
+    app.use('/v1/routing', routingRouter); // simulated bill payments over the route engine
+    app.use('/pay', routingPageRouter);
+  }
   app.use('/v1', paymentsRouter);
   app.use('/admin/v1', adminRouter);
 

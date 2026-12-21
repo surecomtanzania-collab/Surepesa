@@ -37,6 +37,7 @@ const MONEY: NavItem[] = [
   { to: '/approvals', label: 'Approvals', icon: '✓', permission: 'approvals:request', countKey: 'approvals' },
   { to: '/rails', label: 'Unsettled rails', icon: '⧗', permission: 'rails:manage', countKey: 'rails' },
   { to: '/fees', label: 'Fees', icon: '%', permission: 'fees:view' },
+  { to: '/routing', label: 'Route planning', icon: '⤳', permission: 'fees:view' },
 ];
 
 export function Layout() {

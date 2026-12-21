@@ -65,6 +65,9 @@ const schema = z.object({
   FEATURE_BORDERLESS: z.enum(['true', 'false']).default('false'),
   FEATURE_CARDS: z.enum(['true', 'false']).default('false'),
   FEATURE_ESCROW: z.enum(['true', 'false']).default('false'),
+  // Public "Pay a government bill" simulation (made-up bills, planning prices). Off in production
+  // unless switched on, so nobody mistakes it for a live service.
+  FEATURE_ROUTING_SIMULATION: z.enum(['true', 'false']).optional(),
   // PushBill V2 (docs/product): Live requests are time-critical, Standard ones wait in an inbox.
   PUSHBILL_LIVE_TTL_SECONDS: z.coerce.number().int().min(60).max(1800).default(300),
   PUSHBILL_STANDARD_TTL_HOURS: z.coerce.number().int().min(1).max(48).default(24),
@@ -89,6 +92,7 @@ export const env = {
   // starting. Keep production fail-closed at the payment boundary by disabling the simulator
   // unless an operator explicitly opts in after configuring an approved rail.
   SIMULATED_RAILS: parsed.data.SIMULATED_RAILS ?? (parsed.data.NODE_ENV === 'production' ? 'off' : 'open'),
+  FEATURE_ROUTING_SIMULATION: parsed.data.FEATURE_ROUTING_SIMULATION ?? (parsed.data.NODE_ENV === 'production' ? 'false' : 'true'),
   // Fail closed in production no matter what the variable says (blueprint §4.3).
   SIMULATE_UNCONFIGURED_PROVIDERS:
     parsed.data.NODE_ENV !== 'production' &&

@@ -2594,3 +2594,75 @@ model DinerOrderItem {
   @@index([orderId])
   @@map("diner_order_items")
 }
+
+// ──────────────────────────── Gateway routing simulation ────────────────────────────
+// Planning tool for the Gateway Vision: no wallet, ledger or provider is touched by these tables.
+
+enum RoutePriceBook {
+  TARGET // what the vision deck hopes to negotiate
+  PUBLISHED // public prices of today's providers
+  CONTRACTED // signed prices only
+}
+
+enum RouteTariffComponent {
+  COLLECTION // taking the money from the customer's source
+  EXECUTION // delivering it over a rail
+  OTHER // receipts, callbacks, support
+  MARGIN // what SurePesa keeps
+}
+
+enum RoutingSimulationStatus {
+  QUOTED
+  PROCESSING
+  CONFIRMED
+  FAILED
+}
+
+// One versioned price schedule. Never edited: a change is a new row that supersedes the old one.
+model RouteTariff {
+  id            String               @id @default(uuid()) @db.Uuid
+  book          RoutePriceBook
+  component     RouteTariffComponent
+  code          String // funding source, rail, or ALL
+  bands         Json // [{ upTo: "minor units" | null, fee: "minor units" }]
+  note          String // where the price comes from
+  effectiveFrom DateTime             @default(now()) @map("effective_from")
+  effectiveTo   DateTime?            @map("effective_to") // an expired price disables the route
+  createdById   String?              @map("created_by_id") @db.Uuid
+  createdAt     DateTime             @default(now()) @map("created_at")
+
+  @@index([book, component, code, effectiveFrom])
+  @@map("route_tariffs")
+}
+
+// One simulated government-bill payment, from quote to receipt.
+model RoutingSimulation {
+  id              String                  @id @default(uuid()) @db.Uuid
+  token           String                  @unique
+  book            RoutePriceBook
+  reference       String // control number (sandbox)
+  // Set while a payment for this bill is in flight, so the same bill cannot be paid twice at once.
+  activeReference String?                 @unique @map("active_reference")
+  institution     String
+  payerName       String?                 @map("payer_name")
+  description     String?
+  amount          BigInt
+  quotes          Json // the priced options, locked until quoteExpiresAt
+  quoteExpiresAt  DateTime                @map("quote_expires_at")
+  billValidUntil  DateTime?               @map("bill_valid_until")
+  status          RoutingSimulationStatus @default(QUOTED)
+  source          String?
+  rail            String?
+  fee             BigInt?
+  cost            BigInt? // internal: never shown to the payer
+  attempts        Json?
+  receiptNumber   String?                 @unique @map("receipt_number")
+  failureReason   String?                 @map("failure_reason")
+  authorisedAt    DateTime?               @map("authorised_at")
+  confirmDueAt    DateTime?               @map("confirm_due_at")
+  confirmedAt     DateTime?               @map("confirmed_at")
+  createdAt       DateTime                @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("routing_simulations")
+}

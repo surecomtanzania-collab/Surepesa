@@ -27,6 +27,7 @@ import { SystemPage } from './pages/SystemPage';
 import { AuditPage } from './pages/AuditPage';
 import { RailsPage } from './pages/RailsPage';
 import { FeesPage } from './pages/FeesPage';
+import { RoutingPage } from './pages/RoutingPage';
 
 function Guard({ permission, children }: { permission: Permission; children: JSX.Element }) {
   const { can } = useAuth();
@@ -67,6 +68,7 @@ function App() {
         <Route path="kyc/:id" element={<Guard permission="kyc:review"><KycDetailPage /></Guard>} />
         <Route path="rails" element={<Guard permission="rails:manage"><RailsPage /></Guard>} />
         <Route path="fees" element={<Guard permission="fees:view"><FeesPage /></Guard>} />
+        <Route path="routing" element={<Guard permission="fees:view"><RoutingPage /></Guard>} />
         <Route path="system" element={<Guard permission="system:view"><SystemPage /></Guard>} />
         <Route path="audit" element={<Guard permission="audit:view"><AuditPage /></Guard>} />
         <Route path="*" element={<Navigate to="/" replace />} />

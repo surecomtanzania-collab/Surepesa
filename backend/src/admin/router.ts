@@ -17,6 +17,7 @@ import { feesRouter } from './routes/fees.routes';
 import { reportsRouter } from './routes/reports.routes';
 import { escrowAdminRouter } from './routes/escrow.routes';
 import { dinerAdminRouter } from './routes/diner.routes';
+import { routingAdminRouter } from './routes/routing.routes';
 
 /** Back-office API: /admin/v1 */
 export const adminRouter = Router();
@@ -69,6 +70,7 @@ adminRouter.use(railsRouter);
 adminRouter.use(reportsRouter);
 adminRouter.use(escrowAdminRouter);
 adminRouter.use(feesRouter);
+adminRouter.use(routingAdminRouter);
 
 /** Audit trail with actor names resolved. */
 adminRouter.get('/audit-logs', requirePermission('audit:view'), async (req, res) => {
